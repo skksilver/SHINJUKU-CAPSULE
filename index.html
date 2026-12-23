@@ -187,19 +187,19 @@ const pages = [
     box("International guests", "Passport and booking number") +
     box("International guests with a Zairyu (residence) card", "Zairyu card and booking number") +
     box("Japanese guests / 日本人のお客様", "お名前と予約番号 (your name and booking number)")],
-  ["checkout", "🚪", "Check-out", "By 11:00 AM, no extension",
+  ["checkout", "", "Check-out", "By 11:00 AM, no extension",
     "<p>Hand your wristband key to reception before leaving. Check-out is 11:00 AM with no extension. A penalty fee applies depending on the hours.</p>"],
-  ["facilities", "✨", "Facilities", "Vending, lounge, microwave, laundry",
+  ["facilities", "", "Facilities", "Vending, lounge, microwave, laundry",
     '<div class="tiles">' +
-    tile("Vending machine", "vending.jpg", "🥤") +
-    tile("Lounge", "lounge.jpg", "🛋️") +
-    tile("Microwave", "microwave.jpg", "🍱") +
-    tile("Washing machine", "washer.jpg", "🧺") + "</div>"],
-  ["wifi", "📶", "Free Wi-Fi", "Throughout the hotel",
+    tile("Vending machine", "vending.jpg", "") +
+    tile("Lounge", "lounge.jpg", "") +
+    tile("Microwave", "microwave.jpg", "") +
+    tile("Washing machine", "washer.jpg", "") + "</div>"],
+  ["wifi", "", "Free Wi-Fi", "Throughout the hotel",
     "<p>Wi-Fi is available Please ask the front desk staff.</p>"],
-  ["reception", "🏨", "Reception", "Open 24 hours",
+  ["reception", "", "Reception", "Open 24 hours",
     "<p>Our reception team is available 24 hours to assist you during your stay.</p>"],
-  ["location", "📍", "Location", address,
+  ["location", "", "Location", address,
     `<p>${address}</p>
      <a class="map" href="${mapLink}" target="_blank" rel="noopener"><img src="map.jpg" alt="Hotel map" onerror="this.parentNode.remove()"></a>
      <iframe class="gmap" title="Map" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed"></iframe>
