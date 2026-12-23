@@ -1,1716 +1,228 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>Shinjuku Capsule Hotel</title>
-
-
-  <style>
-
-    /* =====================================================
-       BASIC RESET
-    ===================================================== */
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-
-    body {
-      width: 100%;
-      min-height: 100vh;
-
-      background: white;
-
-      font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-
-      overflow-x: hidden;
-    }
-
-
-
-    /* =====================================================
-       INTRO VIDEO
-    ===================================================== */
-
-    #intro {
-
-      position: fixed;
-
-      top: 0;
-      left: 0;
-
-      width: 100%;
-      height: 100vh;
-
-      background: black;
-
-      display: flex;
-
-      justify-content: center;
-      align-items: center;
-
-      z-index: 9999;
-    }
-
-
-    #intro video {
-
-      width: 100%;
-      height: 100%;
-
-      object-fit: cover;
-    }
-
-
-
-    /* =====================================================
-       VIDEO ZOOM OUT
-    ===================================================== */
-
-    #intro.zoom-out {
-
-      animation:
-        zoomOut
-        1.5s
-        ease-in-out
-        forwards;
-    }
-
-
-    @keyframes zoomOut {
-
-      0% {
-
-        opacity: 1;
-
-        transform:
-          scale(1);
-      }
-
-
-      100% {
-
-        opacity: 0;
-
-        transform:
-          scale(1.15);
-      }
-
-    }
-
-
-
-    /* =====================================================
-       MAIN WEBSITE
-    ===================================================== */
-
-    #main-content {
-
-      display: none;
-
-      width: 100%;
-
-      min-height: 100vh;
-
-      background: white;
-    }
-
-
-
-    /* =====================================================
-       TRANSPARENT TOP NAVIGATION OVERLAY
-    ===================================================== */
-
-    .top-nav {
-
-      position: fixed;
-
-      top: 0;
-      left: 0;
-
-      width: 100%;
-
-      height: 80px;
-
-      background: transparent;
-
-      backdrop-filter: none;
-
-      -webkit-backdrop-filter: none;
-
-      display: none;
-
-      align-items: center;
-
-      justify-content: space-between;
-
-      padding: 0 40px;
-
-      z-index: 5000;
-
-      box-shadow: none;
-    }
-
-
-
-    /* =====================================================
-       HOTEL LOGO IN NAV
-    ===================================================== */
-
-    .logo {
-
-      color: #ffffff;
-
-      font-size: 18px;
-
-      font-weight: bold;
-
-      letter-spacing: 2px;
-
-      white-space: nowrap;
-
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
-    }
-
-
-
-    /* =====================================================
-       WHITE NAVIGATION LINKS
-    ===================================================== */
-
-    .nav-links {
-
-      display: flex;
-
-      align-items: center;
-
-      gap: 12px;
-    }
-
-
-    .nav-button {
-
-      border: none;
-
-      background: transparent;
-
-      color: #ffffff;
-
-      padding: 11px 20px;
-
-      border-radius: 20px;
-
-      font-size: 15px;
-
-      font-weight: 600;
-
-      cursor: pointer;
-
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-
-      transition:
-        color 0.3s ease,
-        background 0.3s ease,
-        transform 0.2s ease;
-    }
-
-
-    .nav-button:hover {
-
-      color: #ffffff;
-
-      background: rgba(255, 255, 255, 0.15);
-    }
-
-
-    .nav-button:active {
-
-      transform: scale(0.92);
-    }
-
-
-    .nav-button.active {
-
-      background: rgba(255, 255, 255, 0.25);
-
-      color: #ffffff;
-
-      backdrop-filter: blur(8px);
-
-      -webkit-backdrop-filter: blur(8px);
-    }
-
-
-
-    /* =====================================================
-       MAIN HOTEL CONTENT CONTAINER
-    ===================================================== */
-
-    .hotel-page {
-
-      width: 100%;
-
-      padding-top: 0;
-
-      text-align: center;
-    }
-
-
-    .content-wrapper {
-
-      width: 100%;
-
-      max-width: 1200px;
-
-      margin: 0 auto;
-
-      padding: 0 30px 100px;
-    }
-
-
-
-    /* =====================================================
-       FULL-SCREEN HERO SLIDESHOW (EDGE-TO-EDGE)
-    ===================================================== */
-
-    .sc-hero-container {
-
-      position: relative;
-
-      width: 100vw;
-
-      left: 50%;
-
-      right: 50%;
-
-      margin-left: -50vw;
-
-      margin-right: -50vw;
-
-      height: 600px;
-
-      margin-bottom: 70px;
-
-      border-radius: 0;
-
-      overflow: hidden;
-
-      background: #000;
-    }
-
-
-    /* Background Slideshow Images */
-
-    .slideshow-slide {
-
-      position: absolute;
-
-      top: 0;
-
-      left: 0;
-
-      width: 100%;
-
-      height: 100%;
-
-      object-fit: cover;
-
-      opacity: 0;
-
-      transition: opacity 1.2s ease-in-out;
-    }
-
-
-    .slideshow-slide.active-slide {
-
-      opacity: 1;
-    }
-
-
-    /* Darker Overlay for High SC Logo Visibility */
-
-    .hero-overlay {
-
-      position: absolute;
-
-      top: 0;
-
-      left: 0;
-
-      width: 100%;
-
-      height: 100%;
-
-      background: rgba(0, 0, 0, 0.55);
-
-      z-index: 2;
-    }
-
-
-    /* Bigger SC Overlay Logo Image */
-
-    .sc-brand-overlay {
-
-      position: absolute;
-
-      top: 50%;
-
-      left: 50%;
-
-      transform: translate(-50%, -50%);
-
-      z-index: 3;
-
-      max-width: 420px;
-
-      width: 85%;
-
-      height: auto;
-
-      filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.8));
-
-      pointer-events: none;
-
-      user-select: none;
-    }
-
-
-
-    /* =====================================================
-       INFORMATION GRID
-    ===================================================== */
-
-    .info-grid {
-
-      display: grid;
-
-      grid-template-columns:
-        repeat(3, 1fr);
-
-      gap: 25px;
-    }
-
-
-
-    /* =====================================================
-       INFORMATION CARD
-    ===================================================== */
-
-    .info-card {
-
-      background:
-        #f7f7f7;
-
-      border-radius:
-        20px;
-
-      padding:
-        35px 25px;
-
-      min-height:
-        235px;
-
-      display: flex;
-
-      flex-direction: column;
-
-      justify-content:
-        center;
-
-      align-items:
-        center;
-
-      transition:
-
-        transform
-        0.4s
-        ease,
-
-        box-shadow
-        0.4s
-        ease;
-    }
-
-
-    .info-card:hover {
-
-      transform:
-        translateY(-8px);
-
-      box-shadow:
-        0 15px 35px
-        rgba(0, 0, 0, 0.12);
-    }
-
-
-    .icon {
-
-      font-size:
-        40px;
-
-      margin-bottom:
-        15px;
-    }
-
-
-    .info-card h2 {
-
-      font-size:
-        23px;
-
-      color:
-        #111;
-
-      margin-bottom:
-        12px;
-    }
-
-
-    .info-card p {
-
-      max-width:
-        300px;
-
-      color:
-        #666;
-
-      line-height:
-        1.6;
-
-      margin-bottom:
-        15px;
-    }
-
-
-    .info-card span {
-
-      font-size:
-        14px;
-
-      font-weight:
-        bold;
-
-      color:
-        #333;
-    }
-
-
-
-    /* =====================================================
-       SCROLL FADE ANIMATION
-    ===================================================== */
-
-    .fade-in {
-
-      opacity: 0;
-
-      transform:
-        translateY(50px);
-
-      transition:
-
-        opacity
-        0.8s
-        ease,
-
-        transform
-        0.8s
-        ease;
-    }
-
-
-    .fade-in.show {
-
-      opacity: 1;
-
-      transform:
-        translateY(0);
-    }
-
-
-
-    /* =====================================================
-       ACCESS SECTION
-    ===================================================== */
-
-    #access {
-
-      margin-top:
-        100px;
-
-      padding:
-        90px 25px;
-
-      background:
-        #111;
-
-      color:
-        white;
-
-      border-radius:
-        25px;
-    }
-
-
-    #access h2 {
-
-      font-size:
-        36px;
-
-      margin-bottom:
-        20px;
-    }
-
-
-    #access p {
-
-      max-width:
-        700px;
-
-      margin:
-        auto;
-
-      color:
-        #ccc;
-
-      line-height:
-        1.8;
-
-      font-size:
-        16px;
-    }
-
-
-
-    /* =====================================================
-       RESERVATION SECTION
-    ===================================================== */
-
-    #reservation {
-
-      margin-top:
-        50px;
-
-      padding:
-        90px 25px;
-
-      text-align:
-        center;
-    }
-
-
-    #reservation h2 {
-
-      font-size:
-        36px;
-
-      margin-bottom:
-        20px;
-    }
-
-
-    #reservation p {
-
-      color:
-        #666;
-
-      margin-bottom:
-        30px;
-    }
-
-
-
-    /* =====================================================
-       RESERVATION BUTTON
-    ===================================================== */
-
-    .reservation-button {
-
-      display:
-        inline-block;
-
-      padding:
-        15px 38px;
-
-      background:
-        #111;
-
-      color:
-        white;
-
-      text-decoration:
-        none;
-
-      border-radius:
-        30px;
-
-      transition:
-
-        transform
-        0.3s
-        ease,
-
-        background
-        0.3s
-        ease;
-    }
-
-
-    .reservation-button:hover {
-
-      transform:
-        scale(1.05);
-
-      background:
-        #333;
-    }
-
-
-    .reservation-button:active {
-
-      transform:
-        scale(0.92);
-    }
-
-
-
-    /* =====================================================
-       MOBILE RESPONSIVENESS
-    ===================================================== */
-
-    @media (max-width: 768px) {
-
-
-      /* TOP NAV */
-
-      .top-nav {
-
-        height:
-          62px;
-
-        padding:
-          0 12px;
-      }
-
-
-      .logo {
-
-        font-size:
-          13px;
-
-        letter-spacing:
-          1px;
-      }
-
-
-      .nav-links {
-
-        gap:
-          2px;
-      }
-
-
-      .nav-button {
-
-        padding:
-          8px 10px;
-
-        font-size:
-          12px;
-
-        border-radius:
-          12px;
-      }
-
-
-
-      /* HOTEL PAGE */
-
-      .content-wrapper {
-
-        padding:
-          0
-          18px
-          80px;
-      }
-
-
-      /* HERO SLIDESHOW MOBILE */
-
-      .sc-hero-container {
-
-        height: 420px;
-
-        margin-bottom: 40px;
-      }
-
-
-      .sc-brand-overlay {
-
-        max-width: 260px;
-      }
-
-
-
-      /* CARDS */
-
-      .info-grid {
-
-        grid-template-columns:
-          1fr;
-
-        gap:
-          18px;
-      }
-
-
-      .info-card {
-
-        min-height:
-          215px;
-
-        padding:
-          30px 20px;
-      }
-
-
-      .info-card h2 {
-
-        font-size:
-          21px;
-      }
-
-
-      .info-card p {
-
-        font-size:
-          14px;
-      }
-
-
-
-      /* ACCESS */
-
-      #access {
-
-        margin-top:
-          60px;
-
-        padding:
-          70px 20px;
-
-        border-radius:
-          20px;
-      }
-
-
-      #access h2 {
-
-        font-size:
-          30px;
-      }
-
-
-
-      /* RESERVATION */
-
-      #reservation {
-
-        padding:
-          70px 20px;
-      }
-
-
-      #reservation h2 {
-
-        font-size:
-          30px;
-      }
-
-    }
-
-
-
-    /* =====================================================
-       VERY SMALL PHONES
-    ===================================================== */
-
-    @media (max-width: 400px) {
-
-
-      .logo {
-
-        font-size:
-          11px;
-      }
-
-
-      .nav-button {
-
-        padding:
-          6px 8px;
-
-        font-size:
-          11px;
-      }
-
-
-      .sc-hero-container {
-
-        height: 350px;
-      }
-
-      .sc-brand-overlay {
-
-        max-width: 200px;
-      }
-
-    }
-
-  </style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shinjuku Capsule Hotel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{width:100%;min-height:100vh;background:white;font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+#intro{position:fixed;top:0;left:0;width:100%;height:100vh;background:black;display:flex;justify-content:center;align-items:center;z-index:9999}
+#intro video{width:100%;height:100%;object-fit:cover}
+#intro.zoom-out{animation:zoomOut 1.5s ease-in-out forwards}
+@keyframes zoomOut{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+#main-content{display:none;width:100%;min-height:100vh;background:white}
+.top-nav{position:fixed;top:0;left:0;width:100%;height:80px;background:transparent;display:none;align-items:center;justify-content:space-between;padding:0 40px;z-index:5000}
+.logo{color:#fff;font-size:18px;font-weight:bold;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.nav-links{display:flex;align-items:center;gap:12px}
+.nav-button{border:none;background:transparent;color:#fff;padding:11px 20px;border-radius:20px;font-size:15px;font-weight:600;cursor:pointer;text-shadow:0 2px 8px rgba(0,0,0,.7);transition:color .3s,background .3s,transform .2s}
+.nav-button:hover{background:rgba(255,255,255,.15)}
+.nav-button:active{transform:scale(.92)}
+.nav-button.active{background:rgba(255,255,255,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hotel-page{width:100%;text-align:center}
+.content-wrapper{width:100%;max-width:1200px;margin:0 auto;padding:0 30px 100px}
+.sc-hero-container{position:relative;width:100vw;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;height:600px;overflow:hidden;background:#000}
+.slideshow-slide{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease-in-out}
+.slideshow-slide.active-slide{opacity:1}
+.hero-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.55);z-index:2}
+.sc-brand-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;max-width:420px;width:85%;height:auto;filter:drop-shadow(0 15px 30px rgba(0,0,0,.8));pointer-events:none;user-select:none}
+.info-band{background:#000;padding:70px 30px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;max-width:1140px;margin:0 auto}
+.info-card{background:#f7f7f7;border-radius:20px;padding:35px 25px;min-height:235px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer}
+.info-card.fade-in{transition:opacity .8s,transform .8s,box-shadow .4s}
+.info-card.fade-in.show:hover{transform:translateY(-8px);box-shadow:0 0 30px rgba(255,255,255,.35)}
+.icon{font-size:40px;margin-bottom:15px}
+.info-card h2{font-size:23px;color:#111;margin-bottom:12px}
+.info-card p{max-width:300px;color:#666;line-height:1.6;margin-bottom:15px}
+.info-card span{font-size:14px;font-weight:bold;color:#333}
+.fade-in{opacity:0;transform:translateY(50px);transition:opacity .8s,transform .8s}
+.fade-in.show{opacity:1;transform:translateY(0)}
+#access{margin-top:100px;padding:90px 25px;background:#111;color:white;border-radius:25px}
+#access h2{font-size:36px;margin-bottom:20px}
+#access p{max-width:700px;margin:auto;color:#ccc;line-height:1.8;font-size:16px}
+#reservation{margin-top:50px;padding:90px 25px}
+#reservation h2{font-size:36px;margin-bottom:20px}
+#reservation p{color:#666;margin-bottom:30px}
+.reservation-button{display:inline-block;padding:15px 38px;background:#111;color:white;text-decoration:none;border-radius:30px;transition:transform .3s,background .3s}
+.reservation-button:hover{transform:scale(1.05);background:#333}
+.reservation-button:active{transform:scale(.92)}
+#page{position:fixed;inset:0;z-index:6000;background:#000;color:#fff;overflow-y:auto;padding:24px 24px 90px;visibility:hidden;transform:translateY(100%);transition:transform .6s,visibility 0s .6s}
+#page.open{visibility:visible;transform:none;transition:transform .6s}
+.inner{max-width:900px;margin:0 auto}
+.inner h2{font-size:clamp(34px,7vw,60px);margin:36px 0}
+.inner p{line-height:1.8;color:#ddd}
+.btn{display:inline-block;background:#fff;color:#000;border:0;border-radius:30px;padding:14px 30px;font-weight:bold;text-decoration:none;cursor:pointer}
+.box{border:1px solid #555;border-radius:16px;padding:22px;margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.photo{height:180px;display:grid;place-items:center;font-size:56px;background:#1c1c1c;border-radius:10px;margin-bottom:14px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.map img{width:100%;border-radius:16px;margin:20px 0}
+iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
+@media(max-width:768px){.top-nav{height:62px;padding:0 12px}.logo{font-size:13px;letter-spacing:1px}.nav-links{gap:2px}.nav-button{padding:8px 10px;font-size:12px;border-radius:12px}.content-wrapper{padding:0 18px 80px}.sc-hero-container{height:420px}.sc-brand-overlay{max-width:260px}.info-band{padding:40px 18px}.info-grid{grid-template-columns:1fr;gap:18px}.info-card{min-height:215px;padding:30px 20px}.info-card h2{font-size:21px}.info-card p{font-size:14px}#access{margin-top:60px;padding:70px 20px;border-radius:20px}#access h2,#reservation h2{font-size:30px}#reservation{padding:70px 20px}}
+@media(max-width:400px){.logo{font-size:11px}.nav-button{padding:6px 8px;font-size:11px}.sc-hero-container{height:350px}.sc-brand-overlay{max-width:200px}}
+</style>
+<style>
+.sc-hero-container{height:100vh;min-height:480px}
+.slideshow-slide{transform:scale(1);transition:opacity 1.6s ease,transform 6s ease-out}
+.slideshow-slide.active-slide{transform:scale(1.15)}
+.hero-overlay{background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,.3) 50%,#000)}
+.sc-brand-overlay{animation:logoIn 1.4s ease both}
+@keyframes logoIn{from{opacity:0;scale:.75;filter:blur(14px)}}
+.hero-text{position:absolute;left:0;right:0;bottom:90px;z-index:4;color:#fff;padding:0 20px;animation:rise 1.2s .5s ease both}
+.hero-text p{font-size:clamp(15px,3vw,22px);letter-spacing:2px;margin-bottom:18px}
+.hero-text a{display:inline-block;background:#fff;color:#000;padding:13px 34px;border-radius:30px;font-weight:bold;text-decoration:none}
+.hero-arrow{position:absolute;left:50%;bottom:26px;z-index:4;width:16px;height:16px;border:solid #fff;border-width:0 3px 3px 0;rotate:45deg;animation:bob 1.4s ease-in-out infinite alternate}
+@keyframes rise{from{opacity:0;translate:0 40px}}
+@keyframes bob{to{translate:0 10px}}
+.info-card.fade-in{transform:translateY(90px) scale(.9);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.info-card.fade-in.show{transform:none}
+.info-card.fade-in.show:hover{transform:translateY(-8px)}
+.info-card:nth-child(3n+2){transition-delay:.12s}
+.info-card:nth-child(3n){transition-delay:.24s}
+@media(max-width:768px){.info-card:nth-child(n){transition-delay:0s}.sc-brand-overlay{top:42%}}
+@media(prefers-reduced-motion:reduce){.slideshow-slide.active-slide{transform:none}.sc-brand-overlay,.hero-text,.hero-arrow{animation:none}}
+</style>
 </head>
-
-
-
 <body>
-
-
-  <!-- =====================================================
-       INTRO VIDEO
-  ===================================================== -->
-
-  <div id="intro">
-
-    <video
-      id="introVideo"
-      autoplay
-      muted
-      playsinline
-    >
-
-      <source
-        src="intro.mp4"
-        type="video/mp4"
-      >
-
-    </video>
-
+<div id="intro"><video id="introVideo" autoplay muted playsinline><source src="intro.mp4" type="video/mp4"></video></div>
+<div id="main-content">
+<nav class="top-nav"><div class="logo">SHINJUKU CAPSULE HOTEL</div><div class="nav-links">
+<button class="nav-button active" onclick="goToSection('home',this)">Home</button>
+<button class="nav-button" onclick="goToSection('access',this)">Access</button>
+<button class="nav-button" onclick="goToSection('reservation',this)">Reservation</button>
+</div></nav>
+<main class="hotel-page">
+<section id="home"><div class="sc-hero-container fade-in"><div class="hero-overlay"></div>
+<div class="hero-text"><p>Capsule stay in Kabukicho, Shinjuku</p><a href="https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002790&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0&lnum001=1&lang=en">Book now</a></div><div class="hero-arrow"></div>
+<img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/logo.png" alt="SC Logo" class="sc-brand-overlay">
+<img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/7%20f%20capsule.jpg" alt="7F Capsule Area" class="slideshow-slide active-slide">
+<img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/IMG_2368.jpeg" alt="Capsule Room View" class="slideshow-slide">
+<img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/sauna%20shower.jpg" alt="Sauna Shower Room" class="slideshow-slide">
+<img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/suna.jpg" alt="Sauna Area" class="slideshow-slide">
+</div></section>
+<div class="info-band"><div class="info-grid">
+<div class="info-card fade-in" data-key="checkin" role="button" tabindex="0"><div class="icon">🕐</div><h2>Check-in</h2><p>Please check in at the reception upon arrival.</p><span>Check-in time: 15:00PM - 5AM (Next day)</span></div>
+<div class="info-card fade-in" data-key="checkout" role="button" tabindex="0"><div class="icon">🚪</div><h2>Check-out</h2><p>Please complete your check-out by handing over the wristband key at reception before leaving.</p><span>Check-out time: 11AM (NO extension allowed) Penalty fee will be applied depending on hours.</span></div>
+<div class="info-card fade-in" data-key="wifi" role="button" tabindex="0"><div class="icon">📶</div><h2>Free Wi-Fi</h2><p>Wi-Fi is available throughout the hotel.</p><span></span></div>
+<div class="info-card fade-in" data-key="reception" role="button" tabindex="0"><div class="icon">🏨</div><h2>Reception</h2><p>Our reception team is available to assist you during your stay.</p><span>Reception: 24HR</span></div>
+<div class="info-card fade-in" data-key="facilities" role="button" tabindex="0"><div class="icon">✨</div><h2>Facilities</h2><p>Enjoy our comfortable facilities during your stay.</p><span>Capsules • Lounge • [OTHER]</span></div>
+<div class="info-card fade-in" data-key="location" role="button" tabindex="0"><div class="icon">📍</div><h2>Location</h2><p>Conveniently located in Shinjuku, Tokyo.</p><span>東京都新宿区歌舞伎町１－２－５東陽ビル</span></div>
+</div></div>
+<div class="content-wrapper">
+<section id="access" class="fade-in"><h2>Access</h2><p>Our hotel is conveniently located in Shinjuku, making it easy to access trains, shopping areas, restaurants and popular Tokyo attractions.</p></section>
+<section id="reservation" class="fade-in"><h2>Reservation</h2><p>Need to make or check a reservation?</p><a href="https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002790&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0&lnum001=1&lang=en" class="reservation-button">Make a Reservation</a></section>
+</div></main></div>
+<div id="page" role="dialog" aria-modal="true">
+  <div class="inner">
+    <button class="btn" id="back">← Back</button>
+    <div id="content"></div>
   </div>
-
-
-
-  <!-- =====================================================
-       MAIN WEBSITE
-  ===================================================== -->
-
-  <div id="main-content">
-
-
-
-    <!-- =================================================
-         TRANSPARENT TOP NAVIGATION OVERLAY
-    ================================================= -->
-
-    <nav class="top-nav">
-
-
-      <!-- HOTEL LOGO -->
-
-      <div class="logo">
-
-        SHINJUKU CAPSULE HOTEL
-
-      </div>
-
-
-
-      <!-- NAVIGATION -->
-
-      <div class="nav-links">
-
-
-        <!-- HOME -->
-
-        <button
-          class="nav-button active"
-          onclick="goToSection('home', this)"
-        >
-
-          Home
-
-        </button>
-
-
-
-        <!-- ACCESS -->
-
-        <button
-          class="nav-button"
-          onclick="goToSection('access', this)"
-        >
-
-          Access
-
-        </button>
-
-
-
-        <!-- RESERVATION -->
-
-        <button
-          class="nav-button"
-          onclick="goToSection('reservation', this)"
-        >
-
-          Reservation
-
-        </button>
-
-
-      </div>
-
-
-    </nav>
-
-
-
-    <!-- =================================================
-         HOTEL CONTENT
-    ================================================= -->
-
-    <main class="hotel-page">
-
-
-      <!-- FULL-SCREEN HERO SLIDESHOW SECTION -->
-
-      <section id="home">
-
-        <div class="sc-hero-container fade-in">
-
-          <div class="hero-overlay"></div>
-
-          <img
-            src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/logo.png"
-            alt="SC Logo"
-            class="sc-brand-overlay"
-          >
-
-          <img
-            src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/7%20f%20capsule.jpg"
-            alt="7F Capsule Area"
-            class="slideshow-slide active-slide"
-          >
-
-          <img
-            src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/IMG_2368.jpeg"
-            alt="Capsule Room View"
-            class="slideshow-slide"
-          >
-
-          <img
-            src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/sauna%20shower.jpg"
-            alt="Sauna Shower Room"
-            class="slideshow-slide"
-          >
-
-          <img
-            src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/suna.jpg"
-            alt="Sauna Area"
-            class="slideshow-slide"
-          >
-
-        </div>
-
-      </section>
-
-
-
-      <div class="content-wrapper">
-
-
-        <!-- =================================================
-             HOTEL INFORMATION
-        ================================================= -->
-
-        <div class="info-grid">
-
-
-          <!-- CHECK-IN -->
-
-          <div class="info-card fade-in">
-
-            <div class="icon">
-              🕐
-            </div>
-
-            <h2>
-              Check-in
-            </h2>
-
-            <p>
-              Please check in at the reception
-              upon arrival.
-            </p>
-
-            <span>
-              Check-in time: 15:00PM - 5AM (Next day)
-            </span>
-
-          </div>
-
-
-
-          <!-- CHECK-OUT -->
-
-          <div class="info-card fade-in">
-
-            <div class="icon">
-              🚪
-            </div>
-
-            <h2>
-              Check-out 
-            </h2>
-
-            <p>
-              Please complete your check-out by handing over the wristband key
-              at reception before leaving.
-            </p>
-
-            <span>
-              Check-out time: 11AM (NO extension allowed) 
-              Penalty fee will be applied depending on hours.
-            
-            </span>
-
-          </div>
-
-
-
-          <!-- WI-FI -->
-
-          <div class="info-card fade-in">
-
-            <div class="icon">
-              📶
-            </div>
-
-            <h2>
-              Free Wi-Fi
-            </h2>
-
-            <p>
-             Wi-Fi is available
-              throughout the hotel.
-            </p>
-
-            <span>
-             
-            </span>
-
-          </div>
-
-
-
-          <!-- RECEPTION -->
-
-          <div class="info-card fade-in">
-
-            <div class="icon">
-              🏨
-            </div>
-
-            <h2>
-              Reception
-            </h2>
-
-            <p>
-              Our reception team is available
-              to assist you during your stay.
-            </p>
-
-            <span>
-              Reception: 24HR
-            </span>
-
-          </div>
-
-
-
-          <!-- FACILITIES -->
-
-          <div class="info-card fade-in">
-
-            <div class="icon">
-              ✨
-            </div>
-
-            <h2>
-              Facilities
-            </h2>
-
-            <p>
-              Enjoy our comfortable facilities
-              during your stay.
-            </p>
-
-            <span>
-              Capsules • Lounge • [OTHER]
-            </span>
-
-          </div>
-
-
-
-          <!-- LOCATION -->
-
-          <div class="info-card fade-in">
-
-            <div class="icon">
-              📍
-            </div>
-
-            <h2>
-              Location
-            </h2>
-
-            <p>
-              Conveniently located in
-              Shinjuku, Tokyo.
-            </p>
-
-            <span>
-              東京都新宿区歌舞伎町１－２－５東陽ビル
-            </span>
-
-          </div>
-
-
-        </div>
-
-
-
-        <!-- =================================================
-             ACCESS
-        ================================================= -->
-
-        <section
-          id="access"
-          class="fade-in"
-        >
-
-          <h2>
-            Access
-          </h2>
-
-          <p>
-            Our hotel is conveniently located
-            in Shinjuku, making it easy to access
-            trains, shopping areas, restaurants
-            and popular Tokyo attractions.
-          </p>
-
-        </section>
-
-
-
-        <!-- =================================================
-             RESERVATION
-        ================================================= -->
-
-        <section
-          id="reservation"
-          class="fade-in"
-        >
-
-          <h2>
-            Reservation
-          </h2>
-
-          <p>
-            Need to make or check a reservation?
-          </p>
-
-          <a
-            href="https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002790&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0&lnum001=1&lang=en"
-            class="reservation-button"
-          >
-            Make a Reservation
-          </a>
-
-        </section>
-
-
-      </div>
-
-    </main>
-
-
-  </div>
-
-
-
-  <!-- =====================================================
-       SCRIPTS
-  ===================================================== -->
-
-  <script>
-
-
-    const intro =
-      document.getElementById(
-        "intro"
-      );
-
-
-    const video =
-      document.getElementById(
-        "introVideo"
-      );
-
-
-    const main =
-      document.getElementById(
-        "main-content"
-      );
-
-
-    const topNav =
-      document.querySelector(
-        ".top-nav"
-      );
-
-
-
-    /* =====================================================
-       INTRO VIDEO CONTROLLER
-    ===================================================== */
-
-    video.addEventListener(
-      "ended",
-      function () {
-
-
-        intro.classList.add(
-          "zoom-out"
-        );
-
-
-        setTimeout(
-          function () {
-
-
-            intro.style.display =
-              "none";
-
-
-            main.style.display =
-              "block";
-
-
-            topNav.style.display =
-              "flex";
-
-
-            setTimeout(
-              function () {
-
-
-                document
-                  .querySelectorAll(
-                    ".fade-in"
-                  )
-                  .forEach(
-                    function (
-                      element,
-                      index
-                    ) {
-
-
-                      setTimeout(
-                        function () {
-
-                          element.classList.add(
-                            "show"
-                          );
-
-                        },
-                        index * 120
-                      );
-
-
-                    }
-                  );
-
-
-              },
-              100
-            );
-
-
-          },
-          1500
-        );
-
-
-      }
-    );
-
-
-
-    /* =====================================================
-       AUTO-SCROLLING SLIDESHOW (4 SECONDS)
-    ===================================================== */
-
-    let currentSlide = 0;
-
-    const slides = document.querySelectorAll(".slideshow-slide");
-
-
-    function nextSlide() {
-
-      if (!slides || slides.length === 0) return;
-
-      slides[currentSlide].classList.remove("active-slide");
-
-      currentSlide = (currentSlide + 1) % slides.length;
-
-      slides[currentSlide].classList.add("active-slide");
-
-    }
-
-
-    setInterval(nextSlide, 4000);
-
-
-
-    /* =====================================================
-       NAVIGATION CONTROLLER
-    ===================================================== */
-
-    function goToSection(
-      section,
-      button
-    ) {
-
-
-      document
-        .querySelectorAll(
-          ".nav-button"
-        )
-        .forEach(
-          function (btn) {
-
-            btn.classList.remove(
-              "active"
-            );
-
-          }
-        );
-
-
-      button.classList.add(
-        "active"
-      );
-
-
-
-      if (
-        section === "home"
-      ) {
-
-
-        window.scrollTo({
-
-          top: 0,
-
-          behavior: "smooth"
-
-        });
-
-
-        return;
-
-      }
-
-
-
-      const target =
-        document.getElementById(
-          section
-        );
-
-
-      if (target) {
-
-
-        target.scrollIntoView({
-
-          behavior:
-            "smooth",
-
-          block:
-            "start"
-
-        });
-
-
-      }
-
-    }
-
-
-
-    /* =====================================================
-       FADE-IN ON SCROLL
-    ===================================================== */
-
-    const fadeElements =
-      document.querySelectorAll(
-        ".fade-in"
-      );
-
-
-    const observer =
-      new IntersectionObserver(
-
-        function (entries) {
-
-
-          entries.forEach(
-            function (entry) {
-
-
-              if (
-                entry.isIntersecting
-              ) {
-
-
-                entry.target.classList.add(
-                  "show"
-                );
-
-
-              }
-
-            }
-          );
-
-
-        },
-
-
-        {
-
-          threshold:
-            0.15
-
-        }
-
-      );
-
-
-    fadeElements.forEach(
-      function (element) {
-
-        observer.observe(
-          element
-        );
-
-      }
-    );
-
-
-
-    /* =====================================================
-       CHANGE ACTIVE NAV TAB ON SCROLL
-    ===================================================== */
-
-    window.addEventListener(
-      "scroll",
-      function () {
-
-
-        const access =
-          document.getElementById(
-            "access"
-          );
-
-
-        const reservation =
-          document.getElementById(
-            "reservation"
-          );
-
-
-        const scrollPosition =
-          window.scrollY +
-          window.innerHeight / 3;
-
-
-        const buttons =
-          document.querySelectorAll(
-            ".nav-button"
-          );
-
-
-
-        if (
-          reservation &&
-          scrollPosition >=
-            reservation.offsetTop
-        ) {
-
-
-          buttons.forEach(
-            function (btn) {
-
-              btn.classList.remove(
-                "active"
-              );
-
-            }
-          );
-
-
-          buttons[2].classList.add(
-            "active"
-          );
-
-        }
-
-
-        else if (
-          access &&
-          scrollPosition >=
-            access.offsetTop
-        ) {
-
-
-          buttons.forEach(
-            function (btn) {
-
-              btn.classList.remove(
-                "active"
-              );
-
-            }
-          );
-
-
-          buttons[1].classList.add(
-            "active"
-          );
-
-        }
-
-
-        else {
-
-
-          buttons.forEach(
-            function (btn) {
-
-              btn.classList.remove(
-                "active"
-              );
-
-            }
-          );
-
-
-          buttons[0].classList.add(
-            "active"
-          );
-
-        }
-
-
-      }
-    );
-
-  </script>
-
-
-
-  <!-- =====================================================
-       TAWK.TO CHAT
-  ===================================================== -->
-
-  <script type="text/javascript">
-
-
-    var Tawk_API =
-      Tawk_API || {};
-
-
-    var Tawk_LoadStart =
-      new Date();
-
-
-    (function () {
-
-
-      var s1 =
-        document.createElement(
-          "script"
-        );
-
-
-      var s0 =
-        document.getElementsByTagName(
-          "script"
-        )[0];
-
-
-      s1.async = true;
-
-
-      s1.src =
-        "https://embed.tawk.to/6a88384ef23b8e344b486729/1k0i1nteq";
-
-
-      s1.charset =
-        "UTF-8";
-
-
-      s1.setAttribute(
-        "crossorigin",
-        "*"
-      );
-
-
-      s0.parentNode.insertBefore(
-        s1,
-        s0
-      );
-
-
-    })();
-
-  </script>
-
-
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const intro=$("#intro"),main=$("#main-content");
+const video=$("#introVideo");let shown=false;
+function showSite(){
+  if(shown)return;shown=true;
+  intro.classList.add("zoom-out");
+  main.style.display="block";$(".top-nav").style.display="flex";
+  setTimeout(()=>{intro.style.display="none"},1500);
+}
+video.addEventListener("ended",showSite);
+video.addEventListener("error",showSite);
+video.querySelector("source").addEventListener("error",showSite);
+intro.addEventListener("click",showSite);
+video.play().catch(showSite);
+setTimeout(()=>{if(video.currentTime===0)showSite()},2500);
+const slides=$$(".slideshow-slide");let cur=0;
+setInterval(()=>{slides[cur].classList.remove("active-slide");cur=(cur+1)%slides.length;slides[cur].classList.add("active-slide")},4000);
+function setActive(b){$$(".nav-button").forEach(x=>x.classList.toggle("active",x===b))}
+function goToSection(id,b){setActive(b);id==="home"?scrollTo({top:0,behavior:"smooth"}):document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+addEventListener("scroll",()=>{const y=innerHeight/3,b=$$(".nav-button");let i=0;if($("#access").getBoundingClientRect().top<y)i=1;if($("#reservation").getBoundingClientRect().top<y)i=2;setActive(b[i])});
+const obs=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)e.target.classList.add("show")}),{threshold:.15});
+$$(".fade-in").forEach(e=>obs.observe(e));
+/* Detail pages */
+const address = "東京都新宿区歌舞伎町1-2-5 東陽ビル";
+const mapLink = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  ? "https://maps.apple.com/?q=" + encodeURIComponent(address)
+  : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address);
+const box = (title, text) => `<div class="box"><h3>${title}</h3><p>${text}</p></div>`;
+const tile = (name, file, icon) =>
+  `<div class="box"><div class="photo"><img src="${file}" alt="${name}" onerror="this.replaceWith('${icon}')"></div><h3>${name}</h3></div>`;
+
+/* key, icon, title, short line, page content */
+const pages = [
+  ["checkin", "🕐", "Check-in", "15:00 – 5:00 AM (next day)",
+    "<p>Please have these ready at reception.</p><br>" +
+    box("International guests", "Passport and booking number") +
+    box("International guests with a Zairyu (residence) card", "Zairyu card and booking number") +
+    box("Japanese guests / 日本人のお客様", "お名前と予約番号 (your name and booking number)")],
+  ["checkout", "🚪", "Check-out", "By 11:00 AM, no extension",
+    "<p>Hand your wristband key to reception before leaving. Check-out is 11:00 AM with no extension. A penalty fee applies depending on the hours.</p>"],
+  ["facilities", "✨", "Facilities", "Vending, lounge, microwave, laundry",
+    '<div class="tiles">' +
+    tile("Vending machine", "vending.jpg", "🥤") +
+    tile("Lounge", "lounge.jpg", "🛋️") +
+    tile("Microwave", "microwave.jpg", "🍱") +
+    tile("Washing machine", "washer.jpg", "🧺") + "</div>"],
+  ["wifi", "📶", "Free Wi-Fi", "Throughout the hotel",
+    "<p>Wi-Fi is available throughout the hotel.</p>"],
+  ["reception", "🏨", "Reception", "Open 24 hours",
+    "<p>Our reception team is available 24 hours to assist you during your stay.</p>"],
+  ["location", "📍", "Location", address,
+    `<p>${address}</p>
+     <a class="map" href="${mapLink}" target="_blank" rel="noopener"><img src="map.jpg" alt="Hotel map" onerror="this.parentNode.remove()"></a>
+     <iframe class="gmap" title="Map" loading="lazy" src="https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed"></iframe>
+     <a class="btn" href="${mapLink}" target="_blank" rel="noopener">Open in map app</a>`]
+];
+
+$$(".info-card").forEach(c=>{
+  const open=()=>{history.pushState({sc:true},"","#p-"+c.dataset.key);render()};
+  c.onclick=open;
+  c.onkeydown=e=>{if(e.key==="Enter")open()};
+});
+const panel = $("#page");
+function render() {
+  const p = pages.find(x => "#p-" + x[0] === location.hash);
+  if (p) {
+    $("#content").innerHTML = `<h2>${p[2]}</h2>` + p[4];
+    panel.scrollTop = 0;
+  }
+  panel.classList.toggle("open", !!p);
+  document.body.style.overflow = p ? "hidden" : "";
+}
+function closePage() {
+  if (history.state && history.state.sc) history.back();
+  else { history.replaceState(null, "", location.pathname + location.search); render(); }
+}
+$("#back").onclick = closePage;
+addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("open")) closePage(); });
+addEventListener("popstate", render);
+render();
+</script>
+
+<!-- TAWK.TO CHAT -->
+<script>
+var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+(function () {
+  var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+  s1.async = true;
+  s1.src = "https://embed.tawk.to/6a88384ef23b8e344b486729/1k0i1nteq";
+  s1.charset = "UTF-8";
+  s1.setAttribute("crossorigin", "*");
+  s0.parentNode.insertBefore(s1, s0);
+})();
+</script>
+<script>
+/* Logo drifts and fades as you scroll */
+addEventListener("scroll",()=>{
+  const logo=document.querySelector(".sc-brand-overlay"),y=scrollY;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||y>innerHeight)return;
+  logo.style.translate="0 "+y*0.35+"px";
+  logo.style.opacity=Math.max(0,1-y/(innerHeight*0.7));
+},{passive:true});
+</script>
 </body>
-
 </html>
