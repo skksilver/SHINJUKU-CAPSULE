@@ -83,11 +83,41 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 @media(max-width:768px){.info-card:nth-child(n){transition-delay:0s}.sc-brand-overlay{top:42%}}
 @media(prefers-reduced-motion:reduce){.slideshow-slide.active-slide{transform:none}.sc-brand-overlay,.hero-text,.hero-arrow{animation:none}}
 </style>
+<style>
+/* Smaller cards */
+.info-grid{max-width:840px;gap:16px}
+.info-card{min-height:0;padding:22px 16px;border-radius:16px;min-width:0;overflow-wrap:anywhere}
+.info-card .icon{font-size:28px;margin-bottom:8px}
+.info-card h2{font-size:18px;margin-bottom:6px}
+.info-card p{font-size:13px;line-height:1.5;margin-bottom:8px}
+.info-card span{font-size:12px}
+@media(max-width:768px){
+  .info-band{padding:32px 12px}
+  .info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .info-card{min-height:0;padding:16px 10px}
+  .info-card h2{font-size:15px}
+  .info-card p{display:none}
+  .info-card span{font-size:11px;line-height:1.5}
+}
+</style>
+<style>
+.logo i{font-style:normal;animation:letterFade 4s ease-in-out infinite both}
+@keyframes letterFade{0%,100%{opacity:.15}25%,75%{opacity:1}}
+.menu-btn{display:none;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;width:40px;height:40px;font-size:20px;cursor:pointer}
+@media(max-width:768px){
+  .top-nav{height:62px}
+  .menu-btn{display:block}
+  .nav-links{position:absolute;top:58px;right:12px;width:200px;flex-direction:column;align-items:stretch;gap:4px;padding:8px;background:rgba(0,0,0,.92);border-radius:14px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:.25s}
+  .nav-links.open{opacity:1;visibility:visible;transform:none}
+  .nav-links .nav-button{font-size:15px;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){.logo i{animation:none}}
+</style>
 </head>
 <body>
 <div id="intro"><video id="introVideo" autoplay muted playsinline><source src="intro.mp4" type="video/mp4"></video></div>
 <div id="main-content">
-<nav class="top-nav"><div class="logo">SHINJUKU CAPSULE HOTEL</div><div class="nav-links">
+<nav class="top-nav"><div class="logo" aria-label="SHINJUKU CAPSULE HOTEL"><i aria-hidden="true" style="animation-delay:0.00s">S</i><i aria-hidden="true" style="animation-delay:0.09s">H</i><i aria-hidden="true" style="animation-delay:0.18s">I</i><i aria-hidden="true" style="animation-delay:0.27s">N</i><i aria-hidden="true" style="animation-delay:0.36s">J</i><i aria-hidden="true" style="animation-delay:0.45s">U</i><i aria-hidden="true" style="animation-delay:0.54s">K</i><i aria-hidden="true" style="animation-delay:0.63s">U</i><i aria-hidden="true" style="animation-delay:0.72s">&nbsp;</i><i aria-hidden="true" style="animation-delay:0.81s">C</i><i aria-hidden="true" style="animation-delay:0.90s">A</i><i aria-hidden="true" style="animation-delay:0.99s">P</i><i aria-hidden="true" style="animation-delay:1.08s">S</i><i aria-hidden="true" style="animation-delay:1.17s">U</i><i aria-hidden="true" style="animation-delay:1.26s">L</i><i aria-hidden="true" style="animation-delay:1.35s">E</i><i aria-hidden="true" style="animation-delay:1.44s">&nbsp;</i><i aria-hidden="true" style="animation-delay:1.53s">H</i><i aria-hidden="true" style="animation-delay:1.62s">O</i><i aria-hidden="true" style="animation-delay:1.71s">T</i><i aria-hidden="true" style="animation-delay:1.80s">E</i><i aria-hidden="true" style="animation-delay:1.89s">L</i></div><button class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button><div class="nav-links">
 <button class="nav-button active" onclick="goToSection('home',this)">Home</button>
 <button class="nav-button" onclick="goToSection('access',this)">Access</button>
 <button class="nav-button" onclick="goToSection('reservation',this)">Reservation</button>
@@ -221,6 +251,15 @@ addEventListener("scroll",()=>{
   logo.style.translate="0 "+y*0.35+"px";
   logo.style.opacity=Math.max(0,1-y/(innerHeight*0.7));
 },{passive:true});
+</script>
+<script>
+/* Mobile drop-down menu */
+(()=>{
+  const btn=document.querySelector(".menu-btn"),menu=document.querySelector(".nav-links");
+  const set=o=>{menu.classList.toggle("open",o);btn.setAttribute("aria-expanded",o);btn.textContent=o?"✕":"☰"};
+  btn.onclick=e=>{e.stopPropagation();set(!menu.classList.contains("open"))};
+  document.addEventListener("click",()=>set(false));
+})();
 </script>
 </body>
 </html>
