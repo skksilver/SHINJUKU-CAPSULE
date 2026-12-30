@@ -72,6 +72,8 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 .hero-text{position:absolute;left:0;right:0;bottom:90px;z-index:4;color:#fff;padding:0 20px;animation:rise 1.2s .5s ease both}
 .hero-text p{font-size:clamp(15px,3vw,22px);letter-spacing:2px;margin-bottom:18px}
 .hero-text a{display:inline-block;background:#fff;color:#000;padding:13px 34px;border-radius:30px;font-weight:bold;text-decoration:none}
+.hero-text .facility-btn{margin:6px 0 0 8px;padding:12px 32px;border:1px solid #fff;border-radius:30px;background:rgba(0,0,0,.45);color:#fff;font:bold 16px Arial,Helvetica,sans-serif;cursor:pointer;transition:background .3s,color .3s}
+.hero-text .facility-btn:hover{background:#fff;color:#000}
 .hero-arrow{position:absolute;left:50%;bottom:26px;z-index:4;width:16px;height:16px;border:solid #fff;border-width:0 3px 3px 0;rotate:45deg;animation:bob 1.4s ease-in-out infinite alternate}
 @keyframes rise{from{opacity:0;translate:0 40px}}
 @keyframes bob{to{translate:0 10px}}
@@ -119,12 +121,14 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 <div id="main-content">
 <nav class="top-nav"><div class="logo" aria-label="SHINJUKU CAPSULE HOTEL"><i aria-hidden="true" style="animation-delay:0.00s">S</i><i aria-hidden="true" style="animation-delay:0.09s">H</i><i aria-hidden="true" style="animation-delay:0.18s">I</i><i aria-hidden="true" style="animation-delay:0.27s">N</i><i aria-hidden="true" style="animation-delay:0.36s">J</i><i aria-hidden="true" style="animation-delay:0.45s">U</i><i aria-hidden="true" style="animation-delay:0.54s">K</i><i aria-hidden="true" style="animation-delay:0.63s">U</i><i aria-hidden="true" style="animation-delay:0.72s">&nbsp;</i><i aria-hidden="true" style="animation-delay:0.81s">C</i><i aria-hidden="true" style="animation-delay:0.90s">A</i><i aria-hidden="true" style="animation-delay:0.99s">P</i><i aria-hidden="true" style="animation-delay:1.08s">S</i><i aria-hidden="true" style="animation-delay:1.17s">U</i><i aria-hidden="true" style="animation-delay:1.26s">L</i><i aria-hidden="true" style="animation-delay:1.35s">E</i><i aria-hidden="true" style="animation-delay:1.44s">&nbsp;</i><i aria-hidden="true" style="animation-delay:1.53s">H</i><i aria-hidden="true" style="animation-delay:1.62s">O</i><i aria-hidden="true" style="animation-delay:1.71s">T</i><i aria-hidden="true" style="animation-delay:1.80s">E</i><i aria-hidden="true" style="animation-delay:1.89s">L</i></div><button class="menu-btn" aria-label="Menu" aria-expanded="false">☰</button><div class="nav-links">
 <button class="nav-button active" onclick="goToSection('home',this)">Home</button>
+<button class="nav-button" onclick="history.pushState({sc:true},'','#p-facilities');render()">Facilities</button>
 <button class="nav-button" onclick="goToSection('access',this)">Access</button>
 <button class="nav-button" onclick="goToSection('reservation',this)">Reservation</button>
 </div></nav>
 <main class="hotel-page">
 <section id="home"><div class="sc-hero-container fade-in"><div class="hero-overlay"></div>
-<div class="hero-text"><p>Capsule stay in Kabukicho, Shinjuku</p><a href="https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002790&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0&lnum001=1&lang=en">Book now</a></div><div class="hero-arrow"></div>
+<div class="hero-text"><p>Capsule stay in Kabukicho, Shinjuku</p><a href="https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002790&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0&lnum001=1&lang=en">Book now</a>
+<button type="button" class="facility-btn" id="facilityBtn">Facilities</button></div><div class="hero-arrow"></div>
 <img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/logo.png" alt="SC Logo" class="sc-brand-overlay">
 <img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/7%20f%20capsule.jpg" alt="7F Capsule Area" class="slideshow-slide active-slide">
 <img src="https://raw.githubusercontent.com/skksilver/SHINJUKU-CAPSULE/main/IMG_2368.jpeg" alt="Capsule Room View" class="slideshow-slide">
@@ -170,7 +174,7 @@ const slides=$$(".slideshow-slide");let cur=0;
 setInterval(()=>{slides[cur].classList.remove("active-slide");cur=(cur+1)%slides.length;slides[cur].classList.add("active-slide")},4000);
 function setActive(b){$$(".nav-button").forEach(x=>x.classList.toggle("active",x===b))}
 function goToSection(id,b){setActive(b);id==="home"?scrollTo({top:0,behavior:"smooth"}):document.getElementById(id).scrollIntoView({behavior:"smooth"})}
-addEventListener("scroll",()=>{const y=innerHeight/3,b=$$(".nav-button");let i=0;if($("#access").getBoundingClientRect().top<y)i=1;if($("#reservation").getBoundingClientRect().top<y)i=2;setActive(b[i])});
+addEventListener("scroll",()=>{const y=innerHeight/3,b=$$(".nav-button");let i=0;if($("#access").getBoundingClientRect().top<y)i=2;if($("#reservation").getBoundingClientRect().top<y)i=3;setActive(b[i])});
 const obs=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)e.target.classList.add("show")}),{threshold:.15});
 $$(".fade-in").forEach(e=>obs.observe(e));
 /* Detail pages */
@@ -229,6 +233,8 @@ $("#back").onclick = closePage;
 addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("open")) closePage(); });
 addEventListener("popstate", render);
 render();
+/* Facilities button on the hero banner */
+$("#facilityBtn").onclick=()=>{history.pushState({sc:true},"","#p-facilities");render()};
 </script>
 
 <!-- TAWK.TO CHAT -->
