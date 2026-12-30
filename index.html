@@ -142,6 +142,27 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 @keyframes pop{from{scale:0}}
 @media(prefers-reduced-motion:reduce){.sticker{animation:none}}
 </style>
+<style>
+/* Smaller facility cards on phones */
+@media(max-width:768px){
+  .inner h2{font-size:28px;margin:20px 0}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tiles .box{padding:8px;margin-bottom:0;border-radius:12px}
+  .tiles .photo{height:90px;font-size:32px;margin-bottom:8px}
+  .tiles h3{font-size:13px}
+  .tiles .note{font-size:11px;margin-top:4px;line-height:1.4}
+  .sticker{width:40px;height:40px;font-size:19px}
+  .tiles .sticker{width:30px;height:30px;font-size:14px;border-width:2px;outline-width:2px;top:6px;left:6px}
+}
+.tiles [data-k="amenities"]{cursor:pointer;border-color:#fff}
+.tiles [data-k="amenities"] .photo{background:#fff}
+.tiles [data-k="amenities"] .photo img{object-fit:contain}
+.popup{position:fixed;inset:0;z-index:6800;background:rgba(0,0,0,.92);display:none;overflow:auto;padding:64px 12px 20px}
+.popup.open{display:flex}
+.popup img{margin:auto;width:100%;max-width:1000px;border-radius:12px;background:#fff;cursor:zoom-in}
+.popup img.big{width:250%;max-width:none;margin:auto 0;cursor:zoom-out}
+.popup button{position:fixed;top:12px;right:12px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#000;font-size:20px;cursor:pointer}
+</style>
 </head>
 <body>
 <div id="intro"><video id="introVideo" autoplay muted playsinline><source src="intro.mp4" type="video/mp4"></video></div>
@@ -210,6 +231,7 @@ const NOTES = {
   lounge:    { sticker: "🛋️", text: `` },
   microwave: { sticker: "♨️", text: `` },
   washer:    { sticker: "🧺", text: `` },
+  amenities: { sticker: "🧴", text: `Tap to see items and prices` },
 };
 /* ===== END OF YOUR TEXT ===== */
 </script>
@@ -263,7 +285,7 @@ const box = (title, text) => `<div class="box"><h3>${title}</h3><p>${text}</p></
 const sticker = k => `<span class="sticker">${NOTES[k].sticker}</span>`;
 const note = k => NOTES[k].text.trim() ? `<p class="note">${NOTES[k].text.trim()}</p>` : "";
 const tile = (name, file, k) =>
-  `<div class="box">${sticker(k)}<div class="photo"><img src="${file}" alt="${name}" onerror="this.replaceWith('${NOTES[k].sticker}')"></div><h3>${name}</h3>${note(k)}</div>`;
+  `<div class="box" data-k="${k}">${sticker(k)}<div class="photo"><img src="${file}" alt="${name}" onerror="this.replaceWith('${NOTES[k].sticker}')"></div><h3>${name}</h3>${note(k)}</div>`;
 
 /* key, icon, title, short line, page content */
 const pages = [
@@ -279,7 +301,8 @@ const pages = [
     tile("Vending machine", "vending.jpg", "vending") +
     tile("Lounge", "lounge.jpg", "lounge") +
     tile("Microwave", "microwave.jpg", "microwave") +
-    tile("Washing machine", "washer.jpg", "washer") + "</div>"],
+    tile("Washing machine", "washer.jpg", "washer") +
+    tile("Amenities", "amenities.jpg", "amenities") + "</div>"],
   ["wifi", "", "Free Wi-Fi", "Throughout the hotel",
     "<p>Wi-Fi is available Please ask the front desk staff.</p>"],
   ["reception", "", "Reception", "Open 24 hours",
@@ -317,6 +340,23 @@ addEventListener("popstate", render);
 render();
 /* Facilities button on the hero banner */
 $("#facilityBtn").onclick=()=>{history.pushState({sc:true},"","#p-facilities");render()};
+</script>
+
+<!-- AMENITIES POP-UP -->
+<div class="popup" id="popup" role="dialog" aria-label="Amenities">
+  <button type="button" aria-label="Close">✕</button>
+  <img src="amenities.jpg" alt="Amenities price list">
+</div>
+<script>
+(()=>{
+  const pop=document.getElementById("popup"),img=pop.querySelector("img"),content=document.getElementById("content");
+  const close=()=>{pop.classList.remove("open");img.classList.remove("big")};
+  content.addEventListener("click",e=>{if(e.target.closest('[data-k="amenities"]'))pop.classList.add("open")});
+  img.onclick=()=>img.classList.toggle("big");
+  pop.onclick=e=>{if(e.target!==img)close()};
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&pop.classList.contains("open")){e.stopImmediatePropagation();close()}},true);
+  addEventListener("popstate",close);
+})();
 </script>
 
 <!-- TAWK.TO CHAT -->
