@@ -133,6 +133,7 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 .chat-box.open{opacity:1;visibility:visible;transform:none}
 .chat-box iframe{width:100%;height:100%;border:0}
 </style>
+<style>#qa details p a{display:inline-block;margin-top:10px;padding:11px 22px;border-radius:30px;background:#fff;color:#000;font-weight:bold;text-decoration:none}</style>
 </head>
 <body>
 <div id="intro"><video id="introVideo" autoplay muted playsinline><source src="intro.mp4" type="video/mp4"></video></div>
@@ -181,14 +182,17 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 const QA = [
   ["What time is check-in?", "Check-in is from 15:00 to 5:00 AM (next day)."],
   ["What time is check-out?", "Check-out is by 11:00 AM, with no extension."],
+  ["Can I extend my stay past check-out?", "No, check-out extension is not allowed. If you want to stay longer, please use our booking site for a cheaper rate.",
+   "https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002790&lang=en"],
 ];
 /* ===== END OF Q&A ===== */
 </script>
 <script>
 /* Show the questions on the page */
-QA.forEach(([q,a])=>{
+QA.forEach(([q,a,link])=>{
   const d=document.createElement("details"),t=document.createElement("summary"),x=document.createElement("p");
-  t.textContent=q;x.textContent=a;d.append(t,x);document.getElementById("qa-list").append(d);
+  t.textContent=q;x.textContent=a;d.append(t,x);
+  if(link){const l=document.createElement("a");l.href=link;l.textContent="Open our booking site";l.target="_blank";l.rel="noopener";x.append(document.createElement("br"),l);}document.getElementById("qa-list").append(d);
 });
 /* Q&A button: sticker rolls down while the page scrolls to the section */
 function showQA(btn){
