@@ -115,6 +115,18 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 }
 @media(prefers-reduced-motion:reduce){.logo i{animation:none}}
 </style>
+<style>
+#qa{margin-top:50px;padding:70px 20px;background:#111;color:#fff;border-radius:25px;scroll-margin-top:80px}
+#qa h2{font-size:36px;margin-bottom:24px}
+#qa-list{max-width:700px;margin:0 auto;text-align:left}
+#qa details{border-bottom:1px solid #444}
+#qa summary{padding:18px 4px;font-weight:bold;cursor:pointer;line-height:1.5}
+#qa details p{padding:0 4px 18px;color:#ccc;line-height:1.7;white-space:pre-line}
+#qa details[open] p{animation:answerIn .5s ease both}
+@keyframes answerIn{from{opacity:0;transform:translateY(-10px)}}
+.qa-sticker{position:fixed;left:50%;top:0;width:110px;height:110px;margin-left:-55px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#000;border:5px dashed #000;font-size:30px;font-weight:bold;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:7000;pointer-events:none}
+@media(min-width:769px) and (max-width:1100px){.top-nav{padding:0 14px}.logo{font-size:13px;letter-spacing:1px}.nav-links{gap:2px}.nav-button{padding:8px 10px;font-size:13px}}
+</style>
 </head>
 <body>
 <div id="intro"><video id="introVideo" autoplay muted playsinline><source src="intro.mp4" type="video/mp4"></video></div>
@@ -123,6 +135,7 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 <button class="nav-button active" onclick="goToSection('home',this)">Home</button>
 <button class="nav-button" onclick="history.pushState({sc:true},'','#p-facilities');render()">Facilities</button>
 <button class="nav-button" onclick="goToSection('access',this)">Access</button>
+<button class="nav-button" onclick="showQA(this)">Q&amp;A</button>
 <button class="nav-button" onclick="goToSection('reservation',this)">Reservation</button>
 </div></nav>
 <main class="hotel-page">
@@ -145,6 +158,7 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 </div></div>
 <div class="content-wrapper">
 <section id="access" class="fade-in"><h2>Access</h2><p>Our hotel is conveniently located in Shinjuku, making it easy to access trains, shopping areas, restaurants and popular Tokyo attractions.</p></section>
+<section id="qa"><h2>Q&amp;A</h2><div id="qa-list"></div></section>
 <section id="reservation" class="fade-in"><h2>Reservation</h2><p>Need to make a reservation?</p><a href="https://d-reserve.jp/GSEA001F01300/GSEA001A01?hotelCode=0000002790&searchTagCode=&sumrm=1&dpck=false&pagingKey=1&sortKeyOrder=0&DPCheckEnable=false&lt001=0&lnum001=1&lang=en" class="reservation-button">Make a Reservation</a></section>
 </div></main></div>
 <div id="page" role="dialog" aria-modal="true">
@@ -154,6 +168,35 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
   </div>
 </div>
 
+<script>
+/* ===== WRITE YOUR QUESTIONS AND ANSWERS HERE =====
+   Copy one line, paste it below, and change the text.
+   Keep the quotes " " and the comma at the end.        */
+const QA = [
+  ["What time is check-in?", "Check-in is from 15:00 to 5:00 AM (next day)."],
+  ["What time is check-out?", "Check-out is by 11:00 AM, with no extension."],
+];
+/* ===== END OF Q&A ===== */
+</script>
+<script>
+/* Show the questions on the page */
+QA.forEach(([q,a])=>{
+  const d=document.createElement("details"),t=document.createElement("summary"),x=document.createElement("p");
+  t.textContent=q;x.textContent=a;d.append(t,x);document.getElementById("qa-list").append(d);
+});
+/* Q&A button: sticker rolls down while the page scrolls to the section */
+function showQA(btn){
+  goToSection("qa",btn);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector(".qa-sticker"))return;
+  const s=document.createElement("div");
+  s.className="qa-sticker";s.textContent="Q&A";document.body.append(s);
+  s.animate([
+    {transform:"translateY(-130px) rotate(0deg)",opacity:1},
+    {transform:"translateY("+innerHeight*0.8+"px) rotate(720deg)",opacity:1,offset:.85},
+    {transform:"translateY("+(innerHeight+130)+"px) rotate(900deg)",opacity:0}
+  ],{duration:1800,easing:"cubic-bezier(.45,.05,.35,1)",fill:"forwards"}).onfinish=()=>s.remove();
+}
+</script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const intro=$("#intro"),main=$("#main-content");
@@ -174,7 +217,7 @@ const slides=$$(".slideshow-slide");let cur=0;
 setInterval(()=>{slides[cur].classList.remove("active-slide");cur=(cur+1)%slides.length;slides[cur].classList.add("active-slide")},4000);
 function setActive(b){$$(".nav-button").forEach(x=>x.classList.toggle("active",x===b))}
 function goToSection(id,b){setActive(b);id==="home"?scrollTo({top:0,behavior:"smooth"}):document.getElementById(id).scrollIntoView({behavior:"smooth"})}
-addEventListener("scroll",()=>{const y=innerHeight/3,b=$$(".nav-button");let i=0;if($("#access").getBoundingClientRect().top<y)i=2;if($("#reservation").getBoundingClientRect().top<y)i=3;setActive(b[i])});
+addEventListener("scroll",()=>{const y=innerHeight/3,b=$$(".nav-button");let i=0;if($("#access").getBoundingClientRect().top<y)i=2;if($("#qa").getBoundingClientRect().top<y)i=3;if($("#reservation").getBoundingClientRect().top<y)i=4;setActive(b[i])});
 const obs=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)e.target.classList.add("show")}),{threshold:.15});
 $$(".fade-in").forEach(e=>obs.observe(e));
 /* Detail pages */
