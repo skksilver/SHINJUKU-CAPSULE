@@ -162,7 +162,7 @@ function showSite(){
   if(shown)return;shown=true;
   intro.classList.add("zoom-out");
   main.style.display="block";$(".top-nav").style.display="flex";
-  setTimeout(()=>{intro.style.display="none"},1500);
+  setTimeout(()=>{intro.style.display="none";loadChat()},1500);
 }
 video.addEventListener("ended",showSite);
 video.addEventListener("error",showSite);
@@ -240,14 +240,14 @@ $("#facilityBtn").onclick=()=>{history.pushState({sc:true},"","#p-facilities");r
 <!-- TAWK.TO CHAT -->
 <script>
 var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
-(function () {
+function loadChat() {
   var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
   s1.async = true;
   s1.src = "https://embed.tawk.to/6a88384ef23b8e344b486729/1k0i1nteq";
   s1.charset = "UTF-8";
   s1.setAttribute("crossorigin", "*");
   s0.parentNode.insertBefore(s1, s0);
-})();
+}
 </script>
 <script>
 /* Logo drifts and fades as you scroll */
