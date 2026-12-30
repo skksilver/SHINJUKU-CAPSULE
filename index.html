@@ -127,6 +127,12 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 .qa-sticker{position:fixed;left:50%;top:0;width:110px;height:110px;margin-left:-55px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#000;border:5px dashed #000;font-size:30px;font-weight:bold;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:7000;pointer-events:none}
 @media(min-width:769px) and (max-width:1100px){.top-nav{padding:0 14px}.logo{font-size:13px;letter-spacing:1px}.nav-links{gap:2px}.nav-button{padding:8px 10px;font-size:13px}}
 </style>
+<style>
+.chat-btn{position:fixed;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#000;color:#fff;font-size:21px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:6500}
+.chat-box{position:fixed;right:12px;bottom:72px;width:min(320px,calc(100vw - 24px));height:min(440px,calc(100vh - 150px));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:6500;opacity:0;visibility:hidden;transform:translateY(20px);transition:.25s}
+.chat-box.open{opacity:1;visibility:visible;transform:none}
+.chat-box iframe{width:100%;height:100%;border:0}
+</style>
 </head>
 <body>
 <div id="intro"><video id="introVideo" autoplay muted playsinline><source src="intro.mp4" type="video/mp4"></video></div>
@@ -175,9 +181,6 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 const QA = [
   ["What time is check-in?", "Check-in is from 15:00 to 5:00 AM (next day)."],
   ["What time is check-out?", "Check-out is by 11:00 AM, with no extension."],
-   ["Is extension allowed?", "No extension are not allowed at all."],
-   ["Can guest below 18 allowed to stay?", "Yes, if they have a Accommodation concent."],
-   ["What kind of Amenities are provided.", "Towel, Pajama, Toothbrush, etc check the facility section for more."],
 ];
 /* ===== END OF Q&A ===== */
 </script>
@@ -285,8 +288,27 @@ $("#facilityBtn").onclick=()=>{history.pushState({sc:true},"","#p-facilities");r
 
 <!-- TAWK.TO CHAT -->
 <script>
+/* Phones: small chat button that opens a small window on this page */
+function miniChat() {
+  var btn = document.createElement("button"), box = document.createElement("div");
+  btn.className = "chat-btn"; btn.textContent = "💬"; btn.setAttribute("aria-label", "Open chat");
+  box.className = "chat-box";
+  btn.onclick = function () {
+    var open = box.classList.toggle("open");
+    if (open && !box.firstChild) {
+      var f = document.createElement("iframe");
+      f.src = "https://tawk.to/chat/6a88384ef23b8e344b486729/1k0i1nteq";
+      f.title = "Chat";
+      box.appendChild(f);
+    }
+    btn.textContent = open ? "✕" : "💬";
+    btn.setAttribute("aria-label", open ? "Close chat" : "Open chat");
+  };
+  document.body.append(box, btn);
+}
 var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
 function loadChat() {
+  if (matchMedia("(max-width:768px), (max-height:500px) and (pointer:coarse)").matches) { miniChat(); return; }
   var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
   s1.async = true;
   s1.src = "https://embed.tawk.to/6a88384ef23b8e344b486729/1k0i1nteq";
