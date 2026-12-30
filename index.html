@@ -134,6 +134,14 @@ iframe.gmap{width:100%;height:320px;border:0;border-radius:16px;margin:20px 0}
 .chat-box iframe{width:100%;height:100%;border:0}
 </style>
 <style>#qa details p a{display:inline-block;margin-top:10px;padding:11px 22px;border-radius:30px;background:#fff;color:#000;font-weight:bold;text-decoration:none}</style>
+<style>
+.sticker{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#fff;border:3px dashed #000;outline:4px solid #fff;font-size:28px;rotate:-10deg;vertical-align:middle;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.tiles .box{position:relative}
+.tiles .sticker{position:absolute;top:10px;left:10px;z-index:1}
+.note{margin-top:14px;white-space:pre-line}
+@keyframes pop{from{scale:0}}
+@media(prefers-reduced-motion:reduce){.sticker{animation:none}}
+</style>
 </head>
 <body>
 <div id="intro"><video id="introVideo" autoplay muted playsinline><source src="intro.mp4" type="video/mp4"></video></div>
@@ -188,6 +196,22 @@ const QA = [
   
 ];
 /* ===== END OF Q&A ===== */
+
+/* ===== STICKERS AND YOUR OWN TEXT =====
+   Write between the ` ` marks. Leave them empty to show nothing. */
+const NOTES = {
+  checkin:   { sticker: "🛎️", text: `` },
+  checkout:  { sticker: "🔑", text: `` },
+  wifi:      { sticker: "📶", text: `` },
+  reception: { sticker: "💁", text: `` },
+  facilities:{ sticker: "🏨", text: `` },
+  location:  { sticker: "📍", text: `` },
+  vending:   { sticker: "🥤", text: `` },
+  lounge:    { sticker: "🛋️", text: `` },
+  microwave: { sticker: "♨️", text: `` },
+  washer:    { sticker: "🧺", text: `` },
+};
+/* ===== END OF YOUR TEXT ===== */
 </script>
 <script>
 /* Show the questions on the page */
@@ -236,8 +260,10 @@ $$(".fade-in").forEach(e=>obs.observe(e));
 const address = "東京都新宿区歌舞伎町1-2-5 東陽ビル";
 const mapLink = "https://maps.app.goo.gl/kgDbTLAdNncTnuPK6";
 const box = (title, text) => `<div class="box"><h3>${title}</h3><p>${text}</p></div>`;
-const tile = (name, file, icon) =>
-  `<div class="box"><div class="photo"><img src="${file}" alt="${name}" onerror="this.replaceWith('${icon}')"></div><h3>${name}</h3></div>`;
+const sticker = k => `<span class="sticker">${NOTES[k].sticker}</span>`;
+const note = k => NOTES[k].text.trim() ? `<p class="note">${NOTES[k].text.trim()}</p>` : "";
+const tile = (name, file, k) =>
+  `<div class="box">${sticker(k)}<div class="photo"><img src="${file}" alt="${name}" onerror="this.replaceWith('${NOTES[k].sticker}')"></div><h3>${name}</h3>${note(k)}</div>`;
 
 /* key, icon, title, short line, page content */
 const pages = [
@@ -250,10 +276,10 @@ const pages = [
     "<p>Hand your wristband key to reception before leaving. Check-out is 11:00 AM with no extension. A penalty fee applies depending on the hours.</p>"],
   ["facilities", "", "Facilities", "Vending, lounge, microwave, laundry",
     '<div class="tiles">' +
-    tile("Vending machine", "vending.jpg", "") +
-    tile("Lounge", "lounge.jpg", "") +
-    tile("Microwave", "microwave.jpg", "") +
-    tile("Washing machine", "washer.jpg", "") + "</div>"],
+    tile("Vending machine", "vending.jpg", "vending") +
+    tile("Lounge", "lounge.jpg", "lounge") +
+    tile("Microwave", "microwave.jpg", "microwave") +
+    tile("Washing machine", "washer.jpg", "washer") + "</div>"],
   ["wifi", "", "Free Wi-Fi", "Throughout the hotel",
     "<p>Wi-Fi is available Please ask the front desk staff.</p>"],
   ["reception", "", "Reception", "Open 24 hours",
@@ -266,6 +292,7 @@ const pages = [
 ];
 
 $$(".info-card").forEach(c=>{
+  c.querySelector(".icon").textContent=NOTES[c.dataset.key].sticker;
   const open=()=>{if(c.dataset.key==="location"){location.href=mapLink;return;}history.pushState({sc:true},"","#p-"+c.dataset.key);render()};
   c.onclick=open;
   c.onkeydown=e=>{if(e.key==="Enter")open()};
@@ -274,7 +301,7 @@ const panel = $("#page");
 function render() {
   const p = pages.find(x => "#p-" + x[0] === location.hash);
   if (p) {
-    $("#content").innerHTML = `<h2>${p[2]}</h2>` + p[4];
+    $("#content").innerHTML = `<h2>${sticker(p[0])} ${p[2]}</h2>` + p[4] + note(p[0]);
     panel.scrollTop = 0;
   }
   panel.classList.toggle("open", !!p);
